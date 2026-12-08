@@ -159,8 +159,9 @@
     border: 0; font-size: 1.05rem; font-weight: 700; cursor: pointer; margin-top: 8px; font-family: inherit; }
   /* แท็บ + หน้า ร่างกาย & ซ้อม (แบบ athletedata) */
   nav.tabs { display: flex; gap: 6px; background: var(--surface-2); border-radius: 12px; padding: 4px; margin-top: 10px; }
-  nav.tabs button { flex: 1; border: 0; background: transparent; color: var(--ink-2); border-radius: 9px;
-    min-height: 40px; font-size: .95rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+  nav.tabs button { flex: 1 1 auto; white-space: nowrap; border: 0; background: transparent; color: var(--ink-2); border-radius: 9px;
+    min-height: 40px; font-size: .95rem; font-weight: 600; cursor: pointer; font-family: inherit; padding: 2px 8px; line-height: 1.2; }
+  @media (max-width: 400px) { nav.tabs { gap: 2px; } nav.tabs button { font-size: .86rem; padding: 2px 6px; } }
   nav.tabs button.sel { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.10); }
   .ready-mini { display: flex; align-items: center; gap: 12px; cursor: pointer; }
   .ready-mini .n { font-size: 2rem; font-weight: 700; line-height: 1; }
@@ -188,10 +189,12 @@
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
   .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; }
   .legend i.sq { height: 10px; width: 10px; border-radius: 3px; }
-  #perfView .chartbox svg text { font-size: 10px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
-  #perfView .chartbox .grid { stroke: var(--grid); stroke-width: 1; }
-  #perfView .chartbox .base { stroke: var(--axis); stroke-width: 1; }
-  #perfView .chartbox .xh { stroke: var(--ink-2); stroke-width: 1; opacity: .5; }
+  #perfView .chartbox svg text, #lifeView .chartbox svg text { font-size: 10px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+  #perfView .chartbox .grid, #lifeView .chartbox .grid { stroke: var(--grid); stroke-width: 1; }
+  #perfView .chartbox .base, #lifeView .chartbox .base { stroke: var(--axis); stroke-width: 1; }
+  #perfView .chartbox .xh, #lifeView .chartbox .xh { stroke: var(--ink-2); stroke-width: 1; opacity: .5; }
+  #lifeView .chartbox svg text.lab { font-size: 11px; fill: var(--ink); }
+  #lifeView .chartbox svg text.val { font-size: 11px; font-weight: 700; fill: var(--ink); }
   .trend { width: 100%; border-collapse: collapse; font-size: .86rem; }
   .trend td, .trend th { padding: 6px 4px; border-bottom: 1px solid var(--hairline); text-align: right; font-variant-numeric: tabular-nums; }
   .trend th { font-size: .74rem; color: var(--ink-2); font-weight: 600; }
@@ -208,6 +211,19 @@
   .act .a1 b { font-weight: 600; overflow-wrap: anywhere; }
   .act .a2 { font-size: .78rem; color: var(--ink-2); margin-top: 2px; font-variant-numeric: tabular-nums; }
   .howto { font-size: .78rem; color: var(--ink-2); }
+  /* หน้า ชีวิตจริง */
+  .lhead { font-size: 1.02rem; font-weight: 700; line-height: 1.35; margin: 0 0 4px; }
+  .lsub { font-size: .82rem; color: var(--ink-2); }
+  .lbox { background: var(--surface-2); border-radius: 10px; padding: 9px 11px; font-size: .86rem; margin-top: 10px; }
+  .lbox b { font-weight: 700; }
+  .lsec { font-size: .8rem; font-weight: 600; color: var(--ink-2); margin: 14px 0 6px; }
+  .trend small, details.tbl small { color: var(--ink-2); font-size: .72rem; font-weight: 400; }
+  .trend td.l { text-align: left; }
+  .scrollx { overflow-x: auto; }
+  details.tbl table.tight th, details.tbl table.tight td { padding: 3px 3px; }
+  .kv { display: flex; justify-content: space-between; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--hairline); font-size: .88rem; }
+  .kv:last-child { border-bottom: 0; }
+  .kv span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
   .howto li { margin-bottom: 4px; }
 </style>
 </head>
@@ -221,6 +237,7 @@
   <nav class="tabs" id="tabs" hidden>
     <button type="button" data-v="today" class="sel">วันนี้</button>
     <button type="button" data-v="perf">ร่างกาย & การซ้อม</button>
+    <button type="button" data-v="life">ชีวิตจริง</button>
   </nav>
 
   <div id="setup">
@@ -345,6 +362,17 @@
     <section class="card">
       <details class="tbl" open><summary>ตัวเลข 14 วันล่าสุด</summary><div id="pTable"></div></details>
       <div class="footnote">ที่มา: Garmin Connect (Personal API) ผ่าน Sheet GarminData · ACWR ช่วงปลอดภัย 0.8–1.3 เกิน 1.5 เสี่ยงบาดเจ็บ (Gabbett 2016) · ฟิตเนส/ความล้า/ฟอร์ม ตามแบบ Performance Management Chart (Coggan) · SpO2 จากข้อมือไม่ใช่การวินิจฉัย</div>
+    </section>
+  </div>
+
+  <div id="lifeView" hidden>
+    <section class="card">
+      <h2>ตารางชีวิต เทียบของจริง</h2>
+      <div id="lPlan"><div class="empty">…</div></div>
+    </section>
+    <section class="card">
+      <h2>คืนหลังตีเทนนิส ต่างจากคืนหลังวันพักแค่ไหน</h2>
+      <div id="lTennis"><div class="empty">…</div></div>
     </section>
   </div>
 </div>
@@ -600,6 +628,7 @@ function render() {
   renderInsights(day, isToday, hToday, meals);
   renderReadyMini();
   if (view === "perf") renderPerf();
+  else if (view === "life") renderLife();
   $("freshTxt").textContent = `ข้อมูลรอบ ${DATA.generated_at}`;
 }
 
@@ -909,11 +938,15 @@ function wire() {
   $("readyMini").addEventListener("click", () => setView("perf"));
   $("readyMini").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setView("perf"); } });
   document.addEventListener("pointerdown", e => {
-    if (!e.target.closest || !e.target.closest("#perfView .chartbox")) document.querySelectorAll("#perfView .chartbox svg").forEach(v => v.__hide && v.__hide());
+    if (!e.target.closest || !e.target.closest("#perfView .chartbox, #lifeView .chartbox")) document.querySelectorAll("#perfView .chartbox svg, #lifeView .chartbox svg").forEach(v => v.__hide && v.__hide());
   });
-  window.addEventListener("scroll", () => { if (view === "perf") document.querySelectorAll("#perfView .chartbox svg").forEach(v => v.__hide && v.__hide()); }, { passive: true });
-  let rz;
-  window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (view === "perf") renderPerf(); }, 200); });
+  window.addEventListener("scroll", () => { if (view !== "today") document.querySelectorAll("#perfView .chartbox svg, #lifeView .chartbox svg").forEach(v => v.__hide && v.__hide()); }, { passive: true });
+  let rz, lastW = window.innerWidth;
+  window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => {
+    if (window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    if (view === "perf") renderPerf(); else if (view === "life") renderLife();
+  }, 200); });
   $("openLog").addEventListener("click", () => openModal(null));
   $("scrim").addEventListener("click", closeModal);
   $("mCancel").addEventListener("click", closeModal);
@@ -994,11 +1027,11 @@ function wire() {
 }
 
 /* ---------- หน้า ร่างกาย & การซ้อม (แบบ athletedata) ---------- */
-let view = localStorage.getItem("kk_view") === "perf" ? "perf" : "today";
+let view = ["perf", "life"].includes(localStorage.getItem("kk_view")) ? localStorage.getItem("kk_view") : "today";
 const LVL = { good: ["✅", "พร้อม"], warn: ["⚠️", "พอใช้"], crit: ["🛑", "ควรพัก"], none: ["–", "ไม่มีข้อมูล"] };
 const FLAG_ICO = { crit: "🛑", warn: "⚠️", info: "ℹ️", good: "✅" };
 const FLAG_CLS = { crit: "crit", warn: "warn", info: "", good: "good" };
-const dm = iso => { const p = String(iso).slice(0, 10).split("-"); return `${+p[2]}/${+p[1]}`; };
+const dm = iso => { const p = String(iso ?? "").slice(0, 10).split("-"); return p.length === 3 && +p[1] && +p[2] ? `${+p[2]}/${+p[1]}` : "–"; };
 const fx = (v, nd = 0) => numf(v) == null ? "–" : (+v).toFixed(nd);
 const lv = l => (l in LVL ? l : "none");
 const lvlHtml = l => `<span class="lvl ${lv(l)}">${LVL[lv(l)][0]} ${LVL[lv(l)][1]}</span>`;
@@ -1010,7 +1043,9 @@ function setView(v) {
   document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("sel", b.dataset.v === v));
   $("main").style.display = v === "today" ? "" : "none";
   $("perfView").hidden = v !== "perf";
+  $("lifeView").hidden = v !== "life";
   if (v === "perf") renderPerf();
+  else if (v === "life") renderLife();
   window.scrollTo(0, 0);
 }
 
@@ -1065,9 +1100,10 @@ function chart(el, rows, o) {
   g += `<line class="base" x1="${m.l}" x2="${W - m.r}" y1="${baseY}" y2="${baseY}"/>`;
   [...new Set([0, Math.round((n - 1) / 3), Math.round(2 * (n - 1) / 3), n - 1])]
     .forEach(i => { g += `<text x="${X(i)}" y="${H - 5}" text-anchor="middle">${(o.xLabel || dm)(rows[i].d)}</text>`; });
+  let rg = "";
   (o.refs || []).forEach(rf => {
-    g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(rf.y)}" y2="${Y(rf.y)}" stroke="var(--ink-2)" stroke-width="1" opacity=".45"/>`
-      + `<text x="${m.l + 4}" y="${Y(rf.y) - 3}" text-anchor="start">${esc(rf.label)}</text>`;
+    rg += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(rf.y)}" y2="${Y(rf.y)}" stroke="var(--ink-2)" stroke-width="1" opacity=".45"/>`
+      + `<text x="${m.l + 4}" y="${Y(rf.y) - 3}" text-anchor="start" stroke="var(--chart-surface)" stroke-width="3" paint-order="stroke">${esc(rf.label)}</text>`;
   });
   let mk = "";
   const bw = Math.max(1, Math.min(24, step - 2));
@@ -1110,7 +1146,7 @@ function chart(el, rows, o) {
       if (lastI >= 0 && s.endDot !== false) mk += `<circle cx="${X(lastI)}" cy="${Y(+rows[lastI][s.k])}" r="4" fill="${s.color}" stroke="var(--chart-surface)" stroke-width="2"/>`;
     }
   }
-  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "")}" style="touch-action:pan-y">${g}${mk}`
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label || "")}" style="touch-action:pan-y">${g}${mk}${rg}`
     + `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" visibility="hidden"/>`
     + `<rect x="${m.l}" y="0" width="${iw}" height="${H}" fill="transparent"/></svg>`;
   const svg = el.querySelector("svg"), xh = svg.querySelector(".xh"), tip = $("tip");
@@ -1227,11 +1263,215 @@ function renderPerf() {
     + T.map(r => `<tr><td>${dm(r.d)}</td><td>${fx(r.load)}</td><td>${fx(r.ctl)}</td><td>${fx(r.atl)}</td><td>${fx(r.tsb)}</td><td>${fx(r.hrv)}</td><td>${fx(r.rhr)}</td><td>${tot(r) == null ? "–" : tot(r).toFixed(1)}</td></tr>`).join("") + `</table>`;
 }
 
+/* ---------- หน้า ชีวิตจริง: ตารางชีวิต vs ของจริง · คืนหลังตีเทนนิส ---------- */
+const hmMin = s => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s ?? "")); return m ? +m[1] * 60 + +m[2] : null; };
+const durTxt = mins => { if (numf(mins) == null) return "–"; const t = Math.round(+mins), h = Math.floor(t / 60), mm = t % 60; return h ? `${h} ชม.${mm ? ` ${mm} นาที` : ""}` : `${mm} นาที`; };
+const sgn = (v, nd = 1) => { const x = numf(v); if (x == null) return "–"; const r = +x.toFixed(nd); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(nd); };
+/* ขอบช่วง: ปัดออกด้านนอก (ล่างปัดลง บนปัดขึ้น) · ถ้าปัดแล้วเป็น 0 ทั้งที่ไม่ใช่ 0 เพิ่มทศนิยมให้เห็นทิศ */
+const bnd = (v, nd, dir) => {
+  const x = numf(v); if (x == null) return "–";
+  for (let p = nd; p <= nd + 2; p++) {
+    const k = 10 ** p, r = (dir < 0 ? Math.floor(x * k) : Math.ceil(x * k)) / k;
+    if (r !== 0 || x === 0) return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r).toFixed(p);
+  }
+  return x > 0 ? ">0" : "<0";   // ใกล้ 0 มากแต่ไม่ใช่ 0 — คงฝั่งไว้
+};
+const ciTxt = (s, nd) => `${bnd(s.diff_lo, nd, -1)} ถึง ${bnd(s.diff_hi, nd, 1)}`;
+/* ขนาดความต่าง (ไม่มีเครื่องหมาย) · ถ้าปัดแล้วเป็น 0 เพิ่มทศนิยม จะได้ไม่ขึ้น "สูงกว่า 0.0" */
+const mag = (v, nd = 1) => {
+  const x = Math.abs(numf(v) ?? 0);
+  if (x === 0) return (0).toFixed(nd);
+  for (let p = nd; p <= nd + 2; p++) { const r = +x.toFixed(p); if (r !== 0) return r.toFixed(p); }
+  return `<${(10 ** -(nd + 2)).toFixed(nd + 2)}`;   // เล็กมากจนปัดไม่ขึ้น ก็ยังไม่เขียนว่า 0
+};
+/* ทิศมาจากหลังบ้าน (คิดจากค่าที่ยังไม่ปัด) */
+const dirOf = s => numf(s && s.dir) ?? Math.sign(+(s && s.diff) || 0);
+/* ผลต่างพร้อมเครื่องหมาย ทิศจากหลังบ้าน ไม่ปัดเป็น 0.0 */
+const dsgn = (s, nd = 1) => numf(s && s.diff) == null ? "–" : (dirOf(s) > 0 ? "+" : dirOf(s) < 0 ? "−" : "") + magOf(s, nd);
+/* หลังบ้านบอกทิศว่าไม่ใช่ 0 แต่ตัวเลขที่ส่งมาปัดเป็น 0 แล้ว → เขียนว่า "น้อยกว่า …" */
+const magOf = (s, nd = 1) => dirOf(s) !== 0 && +s.diff === 0 ? `<${(10 ** -(nd + 2)).toFixed(nd + 2)}` : mag(s.diff, nd);
+const fewTxt = s => `ข้อมูลไม่พอ (${fx(s && s.n)} vs ${fx(s && s.n_ctrl)} คืน)`;
+const LM = {
+  hr: { name: "ชีพจรตอนหลับ", unit: " bpm", nd: 1, up: "สูงกว่า", dn: "ต่ำกว่า", span: 2, how: "ฝั่งวันตี − ฝั่งวันพัก" },
+  hrv: { name: "HRV", unit: "%", nd: 1, up: "สูงกว่า", dn: "ต่ำกว่า", span: 10, how: "ฝั่งวันตีเทียบฝั่งวันพัก คิดเป็นสัดส่วน" },
+  win: { name: "ช่วงหลับ", unit: " ชม.", nd: 1, up: "ยาวกว่า", dn: "สั้นกว่า", span: 1, how: "ฝั่งวันตี − ฝั่งวันพัก" },
+};
+const isFew = s => !s || s.verdict === "few" || numf(s.diff) == null;
+const isSure = s => !isFew(s) && (s.primary ? (s.verdict === "higher" || s.verdict === "lower") : s.strict === true);
+const isHint = s => !isFew(s) && !isSure(s) && s.verdict !== "same";
+const vWord = s => isFew(s) ? "ข้อมูลไม่พอ" : isSure(s) ? "ต่างชัด" : isHint(s) ? "แนวโน้ม อาจบังเอิญ" : "ยังแยกไม่ออก";
+const CTRL_K = { "-1": "คืนก่อนวันพัก", 0: "คืนหลังวันพัก", 1: "คืนที่ 2 หลังวันพัก", 2: "คืนที่ 3 หลังวันพัก" };
+const DROP_TXT = { prev_sport: "วันก่อนหน้าก็ออกกำลัง", next_early: "เช้าถัดไปออกกำลังก่อน 10:00", no_base: "ค่าปกติก่อนหน้ายังไม่พอ",
+  no_value: "คืนนั้นนาฬิกาไม่มีค่า", future: "คืนนั้นยังมาไม่ถึง", pending: "คืนล่าสุด รอดูว่าเช้านั้นออกกำลังไหม" };
+
+function renderLife() {
+  if (activeHide) activeHide();
+  const L = DATA && DATA.life;
+  // จำว่าตารางไหนเปิดอยู่ จะได้ไม่หุบเองตอนวาดใหม่
+  const open = [...document.querySelectorAll("#lifeView details")].map(x => x.open);
+  renderPlanCard(L && L.planner, L && L.planner_error);
+  renderTennisCard(L && L.tennis);
+  document.querySelectorAll("#lifeView details").forEach((x, i) => { if (open[i]) x.open = true; });
+}
+
+/* ช่วงตื่น→กดเริ่มตี (ข้อมูลประกอบ ไม่ได้ใช้คิดเวลานอน) */
+function gapLine(s) {
+  const miss = numf(s.n) > numf(s.gap_n) ? ` <small>(อีก ${fx(s.n - s.gap_n)} เช้าวัดช่วงตื่น→เริ่มไม่ได้)</small>` : "";
+  if (s.gap_med != null) return `<br>ตื่นแล้วกว่าจะกดเริ่มตีใช้ ${durTxt(s.gap_med)} (ค่ากลาง · กดเริ่มจริงราว ${esc(s.start_med || "–")})`
+    + (s.gap_met != null ? ` — การ์ดเผื่อไว้ ${durTxt(s.card_gap)} · ทันตามที่เผื่อ ${fx(s.gap_met)}/${fx(s.gap_n)} เช้า` : "") + miss;
+  if (numf(s.gap_n) > 0 && s.gap_met != null) return `<br>ตื่นแล้วกดเริ่มตีได้ภายใน ${durTxt(s.card_gap)} ตามที่การ์ดเผื่อ ${fx(s.gap_met)}/${fx(s.gap_n)} เช้า (ยังน้อยเกินหาค่ากลาง)` + miss;
+  return numf(s.n) > 0 ? `<br><small>ยังวัดช่วงตื่น→กดเริ่มตีได้ไม่พอ (${fx(s.gap_n)} จาก ${fx(s.n)} เช้า)</small>` : "";
+}
+
+function renderPlanCard(P, err) {
+  const el = $("lPlan");
+  if (!P || !P.mornings) {
+    el.innerHTML = `<div class="empty">${err ? "อ่านการ์ดตารางชีวิตไม่ได้ — คัดลอกการ์ดใหม่ (tools/copy_planner_rules.py)" : DATA && DATA.life && DATA.life.tennis ? "ยังไม่มีการ์ดตารางชีวิตในระบบ" : "ยังไม่มีข้อมูล — รอรอบคำนวณถัดไป"}</div>`;
+    return;
+  }
+  const M = P.mornings, tg = numf(P.target_h) ?? 7, N = P.nights || {}, W = P.week || {};
+  const range = M.first ? ` · ${dm(M.first)}–${dm(M.last)}` : "";
+  let h = `<div class="hero"><div class="num">${fx(M.ge_target)}<small>/${fx(M.n_sleep)}</small></div>
+    <div><div class="lhead">เช้าที่ออกกำลังก่อน 10:00 ที่ได้นอนครบ ${tg} ชม.</div>
+    <div class="lsub">นับจากเวลาหลับถึงเวลาตื่นของคืนก่อนหน้า${range}${numf(M.n) > numf(M.n_sleep) ? ` · อีก ${fx(M.n - M.n_sleep)} เช้าไม่มีข้อมูลการนอนที่ใช้ได้` : ""}</div></div></div>
+    <div class="stat4">
+      <div class="tile${numf(M.win_med_h) != null && M.win_med_h <= 6 ? " flag" : ""}"><div class="v">${fx(M.win_med_h, 1)}<small> ชม.</small></div><div class="k">ช่วงหลับคืนก่อนเช้าแบบนี้ (ค่ากลาง)</div></div>
+      <div class="tile"><div class="v">${fx(M.le6)}<small> ครั้ง</small></div><div class="k">ได้ไม่เกิน 6 ชม.</div></div>
+      <div class="tile"><div class="v">${fx(M.with_nap_med_h, 1)}<small> ชม.</small></div><div class="k">หลับจริง + งีบวันนั้น (ค่ากลาง)</div></div>
+      <div class="tile"><div class="v">${fx(N.ge_target)}<small>/${fx(N.n)}</small></div><div class="k">ทุกคืนที่ครบ ${tg} ชม. · ค่ากลาง ${fx(N.win_med_h, 1)} ชม.</div></div>
+    </div>
+    <div class="legend"><span><i class="sq" style="background:var(--s1)"></i>ช่วงหลับคืนก่อน</span><span><i style="background:var(--ink-2)"></i>${tg} ชม. ตามการ์ด</span></div>
+    <div class="chartbox" id="lWin"></div>
+    <div class="chart-cap">แท่ง = เช้าที่ออกกำลังก่อน 10:00 ล่าสุด ${fx((P.list || []).length)} ครั้ง (ไม่รวมงีบ) · แตะแท่งดูเวลาหลับ ตื่น เวลาเริ่ม และงีบ</div>`;
+  // การ์ดเขียนไว้ vs วัดได้จริง แยกตามรอบตี
+  const ES = P.earliest_sleep || {};
+  if (!(P.slots || []).length) h += `<div class="lsec">การ์ดยังไม่มีรอบเทนนิส</div><div class="lsub">เพิ่มรอบเทนนิสในการ์ดตารางชีวิต แล้วคัดลอกการ์ดใหม่ ถึงจะเทียบรายรอบได้</div>`;
+  for (const s of P.slots || []) {
+    const nAll = numf(s.n_all) > numf(s.n) ? ` (จาก ${fx(s.n_all)} เช้าที่ตีรอบนี้)` : "";
+    h += `<div class="lsec">${esc(s.label)} · การ์ด ${esc(s.cards)} · ${fx(s.n)} เช้า${nAll ? " ที่มีข้อมูลการนอน" : ""}</div>`;
+    if (!s.enough) { h += `<div class="lsub">มีข้อมูลการนอนแค่ ${fx(s.n)} เช้า${nAll} — ต้องอย่างน้อย 7 เช้าถึงจะสรุปได้${gapLine(s)}</div>`; continue; }
+    if (nAll) h += `<div class="lsub">${fx(s.n_all - s.n)} เช้าในรอบนี้ไม่มีข้อมูลการนอนที่ใช้ได้</div>`;
+    h += `<table class="trend"><tr><th></th><th>การ์ดเขียนไว้</th><th>ของจริง (ค่ากลาง)</th></tr>
+      <tr><td>หลับ</td><td>ก่อน ${esc(s.card_sleep_by)}</td><td>${esc(s.onset_med ?? "–")}<br><small>ทันเวลา ${fx(s.onset_ok)}/${fx(s.n)} คืน</small></td></tr>
+      <tr><td>ตื่น</td><td>${esc(s.card_wake)}</td><td>${esc(s.wake_med ?? "–")}</td></tr>
+      <tr><td>ตื่น → เริ่มตี</td><td>${durTxt(s.card_gap)}</td><td>${s.gap_med == null ? "–" : `${durTxt(s.gap_med)}<br><small>เร็วสุด ${fx(s.gap_lo)} · ช้าสุด ${fx(s.gap_hi)} นาที</small>`}</td></tr>
+      <tr><td>ช่วงหลับ</td><td>${tg} ชม.</td><td>${fx(s.win_med_h, 1)} ชม.<br><small>ครบ ${fx(s.win_ok)}/${fx(s.n)} คืน</small></td></tr></table>`;
+    // คิดต่อจากเวลาตื่นจริง: ต้องหลับกี่โมง และหลังเลิกกะแต่ละแบบนอนได้มากสุดเท่าไหร่
+    if (s.basis === "wake" && s.wake_med && s.need_sleep_by) {
+      const need = numf(P.target_min) ?? tg * 60;
+      const rooms = Object.entries(s.room || {}).filter(([, rm]) => numf(rm) != null);
+      const short = rooms.filter(([, rm]) => +rm < need).map(([k]) => (ES[k] || {}).label || k);
+      h += `<div class="lbox">เช้าแบบนี้ของจริงตื่นราว <b>${esc(s.wake_med)}</b> (การ์ด ${esc(s.card_wake)}) → ถ้ายังตื่นเวลานี้ ต้องหลับก่อน <b>${esc(s.need_sleep_by)}</b> ถึงจะได้ ${tg} ชม.`
+        + rooms.map(([k, rm]) => { const e = ES[k] || {}; return `<br>• คืนหลัง${esc(e.label || k)} (เลิก ${esc(e.end || "–")}) หลับได้เร็วสุด ${esc(e.time || "–")} → นอนได้มากสุด <b>${durTxt(rm)}</b>${rm >= need ? " (พอ)" : ` (ขาด ${durTxt(need - rm)})`}`; }).join("")
+        + (Object.values(ES).some(e => e.approx) ? `<br><small>หลับได้เร็วสุด = เวลาเลิกกะ + เวลากลับบ้าน/เตรียมนอน + เวลากว่าจะหลับ ตามสมมุติฐานในการ์ด ยังไม่ได้วัดจริง (${Object.values(ES).map(e => `${esc(e.label)} ${fx(e.post)}+${fx(e.fall)} นาที`).join(" · ")})</small>` : "")
+        + gapLine(s)
+        + (!rooms.length ? `<br>การ์ดไม่มีเวลาเลิกกะ เลยยังคิดไม่ได้ว่าหลังเลิกงานจะนอนได้เท่าไหร่`
+          : short.length ? `<br>คืนหลัง${short.map(esc).join(" และคืนหลัง")} ต่อให้หลับเร็วสุดตามการ์ด ก็นอนไม่ถึง ${tg} ชม. ถ้ายังตื่นเวลานี้ — จะเลื่อนรอบตี ตื่นสายลง หรือยอมนอนน้อยคืนนั้น บอสเลือกเอง`
+          : `<br>ถ้ายังตื่นราว ${esc(s.wake_med)} และหลังเลิก${rooms.map(([k]) => esc((ES[k] || {}).label || k)).join(" / ")} หลับได้เร็วตามสมมุติฐานในการ์ด จะนอนได้ครบ ${tg} ชม.${numf(s.win_ok) < numf(s.n) ? ` — แต่ของจริงนอนครบแค่ ${fx(s.win_ok)}/${fx(s.n)} คืน` : ` · ของจริงนอนครบ ${fx(s.win_ok)}/${fx(s.n)} คืน`}`) + `</div>`;
+    }
+  }
+  const LT = P.late_tennis || {}, OS = P.off_slot || {};
+  const more = (o) => numf(o.n) > (o.times || []).length ? ` (ล่าสุด ${fx((o.times || []).length)} ครั้ง)` : "";
+  if (numf(OS.n) > 0) h += `<div class="lsec">เทนนิสที่กดเริ่มก่อนรอบแรกเกิน ${fx(P.slot_early_min)} นาที ${fx(OS.n)} ครั้ง</div><div class="lsub">เวลาเริ่ม${more(OS)} ${(OS.times || []).map(esc).join(" · ")} — ไม่ตรงรอบไหนในการ์ด เลยไม่ได้นับในตารางข้างบน</div>`;
+  if (numf(LT.n) > 0) h += `<div class="lsec">ตีหลัง 10:00 อีก ${fx(LT.n)} ครั้ง</div><div class="lsub">เวลาเริ่ม${more(LT)} ${(LT.times || []).map(esc).join(" · ")} — ตารางข้างบนนับเฉพาะเช้าที่เริ่มก่อน 10:00</div>`;
+  if (numf(W.nights) > 0) {
+    h += `<div class="lsec">7 คืนล่าสุด (${dm(W.from)}–${dm(W.to)})</div><div class="kv"><span>คืนที่นอนครบ ${tg} ชม.</span><span><b>${fx(W.ge_target)}/${fx(W.nights)}</b> คืน</span></div>`
+      + ((W.breaks || []).length ? `<div class="lsub" style="margin-top:6px">เช้าที่ออกกำลังแต่นอนไม่ครบ</div>` : "")
+      + (W.breaks || []).map(b => `<div class="kv"><span>${dm(b.d)} ${esc(b.sport)} เริ่ม ${esc(b.start)}<br><small>หลับ ${esc(b.onset ?? "–")} → ตื่น ${esc(b.wake ?? "–")}</small></span><span><b>${durTxt(numf(b.win_h) == null ? null : Math.round(b.win_h * 60))}</b></span></div>`).join("");
+  }
+  h += `<details class="tbl"><summary>ดู ${fx((P.list || []).length)} เช้าล่าสุดเป็นตาราง</summary><div class="scrollx"><table class="tight"><tr><th>วันที่</th><th>กิจกรรม</th><th>เริ่ม</th><th>หลับ</th><th>ตื่น</th><th>ชม.</th><th>งีบ<br>นาที</th><th>ตื่น→เริ่ม<br>นาที</th></tr>`
+    + (P.list || []).map(r => `<tr><td>${dm(r.d)}</td><td>${esc(r.sport)}</td><td>${esc(r.start)}</td><td>${esc(r.onset ?? "–")}</td><td>${esc(r.wake ?? "–")}</td><td>${fx(r.win_h, 1)}</td><td>${numf(r.nap) ? fx(r.nap) : "–"}</td><td>${r.gap == null ? "–" : fx(r.gap)}</td></tr>`).join("")
+    + `</table></div></details>
+    <div class="footnote">ช่วงหลับ = เวลาหลับถึงเวลาตื่นที่ Garmin ประเมินจากข้อมือ อาจคลาดจากเวลาจริง (ยังไม่ได้ตรวจเทียบ) — คืนที่ใกล้ ${tg} ชม. มาก ๆ อย่าถือว่าผ่าน/ไม่ผ่านแน่นอน · เวลาเริ่ม = ตอนกดเริ่มบันทึกบนนาฬิกา · ไม่นับเดิน · รอบตี: นับเป็นรอบล่าสุดที่เวลารอบไม่เกินเวลากดเริ่ม + ${fx(P.slot_early_min)} นาที (กดก่อนรอบแรกเกินนั้นไม่นับ) · ค่าการ์ดคัดลอกเมื่อ ${dm((P.src || {}).copied_on)} (ไฟล์การ์ดแก้ล่าสุด ${dm((P.src || {}).planner_modified)}) — แก้การ์ดแล้วต้องคัดลอกใหม่</div>`;
+  el.innerHTML = h;
+  const rows = (P.list || []).slice().reverse().map(r => ({ ...r, w: numf(r.win_h) }));
+  chart($("lWin"), rows, { h: 170, yMin: 0, refs: [{ y: tg, label: `${tg} ชม.` }], label: "ช่วงหลับคืนก่อนเช้าที่ออกกำลัง",
+    series: [{ k: "w", type: "bar", color: "var(--s1)" }],
+    tip: r => `<b>${dm(r.d)} · ${esc(r.sport)} ${esc(r.start)}</b><br>${r.w == null ? "ไม่มีข้อมูลการนอนคืนก่อน<br>" : `${sw("var(--s1)")}หลับ ${esc(r.onset ?? "–")} → ตื่น ${esc(r.wake ?? "–")} = ${fx(r.win_h, 1)} ชม.<br>`}งีบวันนั้น ${numf(r.nap) ? fx(r.nap) + " นาที" : "–"}<br>ตื่น → เริ่ม ${r.gap == null ? "–" : fx(r.gap) + " นาที"}` });
+}
+
+/* กราฟจุด+เส้นช่วง: ต่างจากฝั่งวันพักเท่าไหร่ (แกนเดียว ต่อ 1 ตัวชี้วัด) */
+function forest(el, rows, m) {
+  const ok = rows.filter(r => !isFew(r) && numf(r.diff_lo) != null && numf(r.diff_hi) != null);
+  const W = Math.max(220, Math.floor((el.clientWidth || 440) - 16)), rh = 32, top = 4, axisH = 18, H = top + rows.length * rh + axisH;
+  const x0 = 66, x1 = W - 74;
+  const a = Math.max(m.span, ...ok.flatMap(r => [Math.abs(+r.diff_lo), Math.abs(+r.diff_hi)]));
+  const ticks = niceTicks(-a, a, 4), lo = ticks[0], hi = ticks[ticks.length - 1];
+  const X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0), yb = H - axisH;
+  const tl = t => t === 0 ? "0" : (t > 0 ? "+" : "−") + Math.abs(+t.toFixed(2));
+  let g = "";
+  ticks.forEach(t => { g += `<line class="${t === 0 ? "base" : "grid"}" x1="${X(t)}" x2="${X(t)}" y1="${top}" y2="${yb}"/><text x="${X(t)}" y="${H - 5}" text-anchor="middle">${tl(t)}</text>`; });
+  rows.forEach((r, i) => {
+    const cy = top + i * rh + rh / 2;
+    g += `<text class="lab" x="0" y="${cy + 4}">${esc(r.label)}</text>`;
+    if (!ok.includes(r)) {
+      g += `<text x="${(x0 + x1) / 2}" y="${cy + 4}" text-anchor="middle">${fewTxt(r)}</text>`;
+      return;
+    }
+    const full = !r.rough;
+    g += `<line x1="${X(+r.diff_lo)}" x2="${X(+r.diff_hi)}" y1="${cy}" y2="${cy}" stroke="var(--ink-2)" stroke-width="2" stroke-linecap="round"/>`
+      + `<circle cx="${X(+r.diff)}" cy="${cy}" r="5" fill="${full ? "var(--s1)" : "var(--chart-surface)"}" stroke="${full ? "var(--chart-surface)" : "var(--s1)"}" stroke-width="2"/>`
+      + `<text class="val" x="${W}" y="${cy}" text-anchor="end">${dsgn(r, m.nd)}${esc(m.unit)}</text>`
+      + `<text x="${W}" y="${cy + 12}" text-anchor="end">${fx(r.n)} vs ${fx(r.n_ctrl)} คืน</text>`;
+  });
+  const lbl = rows.map(r => `${r.label} ${isFew(r) ? "ข้อมูลไม่พอ" : `${dsgn(r, m.nd)}${m.unit} (${ciTxt(r, m.nd)})`}`).join(", ");
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${m.name} ${m.how}: ${lbl}`)}">${g}</svg>`;
+}
+
+function renderTennisCard(T) {
+  const el = $("lTennis");
+  if (!T || !T.metrics) { el.innerHTML = '<div class="empty">ยังไม่มีข้อมูล — รอรอบคำนวณถัดไป</div>'; return; }
+  const at = (m, k) => (T.metrics[m] || []).find(r => r.k === k);
+  const h0 = at("hr", 0), v0 = at("hrv", 0), w0 = at("win", 0);
+  const fam = numf(T.family_m) || 0;
+  const head = isFew(h0) ? "ยังมีข้อมูลไม่พอจะสรุป"
+    : isSure(h0) ? `คืนหลังตี ชีพจรตอนหลับเทียบค่าปกติของตัวเอง ${dirOf(h0) > 0 ? "สูงกว่า" : "ต่ำกว่า"}คืนหลังวันพักชัด ราว ${magOf(h0)} bpm`
+    : isHint(h0) ? `คืนหลังตี ชีพจรตอนหลับเทียบค่าปกติของตัวเอง มีแนวโน้ม${dirOf(h0) > 0 ? "สูงกว่า" : "ต่ำกว่า"}คืนหลังวันพัก แต่ข้อมูลยังน้อย ยังสรุปไม่ได้`
+    : "คืนหลังตี ชีพจรตอนหลับยังแยกไม่ออกจากคืนหลังวันพัก";
+  const drops = Object.entries(T.drop || {}).filter(([, v]) => numf(v) > 0);
+  const line = (m, s) => `<div class="kv"><span>${LM[m].name}${s && s.primary ? " <small>(ตัวหลัก)</small>" : ""}</span><span>${isFew(s) ? fewTxt(s)
+    : `<b>${dsgn(s, LM[m].nd)}${LM[m].unit}</b> <small>(${ciTxt(s, LM[m].nd)})</small><br><small>${vWord(s)}</small>`}</span></div>`;
+  let h = `<div class="lhead">${head}</div>
+    <div class="lsub">แต่ละคืนเทียบกับค่าปกติของตัวเองก่อนวันนั้น แล้วดูว่าคืนหลังวันตีต่างจากคืนหลังวันพัก (วันที่ไม่มีออกกำลังที่บันทึกไว้) แค่ไหน${T.last ? ` · ตีครั้งล่าสุด ${dm(T.last)}` : ""}${DATA.life.ref_date ? ` · ข้อมูลถึง ${dm(DATA.life.ref_date)}` : ""}</div>
+    <div class="lbox"><div class="kv"><span>วันตีที่ใช้เทียบได้</span><span><b>${fx(h0 && h0.n)}</b> จาก ${fx(T.n_days)} วัน</span></div>`
+    + drops.map(([k, v]) => `<div class="kv"><span><small>ไม่นับ: ${DROP_TXT[k] || esc(k)}</small></span><span><small>${fx(v)} วัน</small></span></div>`).join("")
+    + `<div class="lsub" style="margin-top:4px">เริ่มดูตัวเลขได้เมื่อแต่ละฝั่งมี ${fx(T.min_split)} คืนจาก ${fx(T.min_weeks_any)} สัปดาห์ขึ้นไป · สรุปว่าต่างชัดได้เมื่อแต่ละฝั่งมี ${fx(T.min_events)} คืนจาก ${fx(T.min_weeks)} สัปดาห์ขึ้นไป</div></div>
+    <div style="margin-top:6px">${line("hr", h0)}${line("hrv", v0)}${line("win", w0)}</div>`;
+  // สิ่งที่เห็นจากข้อมูล: ต่างชัด (ตัวหลัก / ตัวรองที่ผ่านเกณฑ์เข้ม) แยกจาก แนวโน้มที่อาจบังเอิญ
+  const notes = [];
+  for (const m of ["hr", "hrv", "win"]) for (const s of T.metrics[m] || []) if (isSure(s) || isHint(s)) notes.push({ s, m, where: s.label, vs: CTRL_K[s.k] || "วันพัก", pre: s.k === -1 });
+  for (const sp of T.splits || []) for (const m of ["hr", "hrv", "win"]) { const s = sp[m]; if (isSure(s) || isHint(s)) notes.push({ s, m, where: sp.label, vs: sp.ctrl_label }); }
+  const noteHtml = ({ s, m, where, vs, pre }) => `<div class="insight"><div class="ico">${isSure(s) ? "📌" : "🔍"}</div><div><div class="lbl">${esc(where)}: ${LM[m].name}เทียบค่าปกติ ${dirOf(s) > 0 ? LM[m].up : LM[m].dn}${esc(vs)} ${magOf(s, LM[m].nd)}${LM[m].unit}</div>
+      <div class="lsub">ช่วงที่เป็นไปได้ ${ciTxt(s, LM[m].nd)}${LM[m].unit} · ${fx(s.n)} vs ${fx(s.n_ctrl)} คืน · ${vWord(s)}${pre ? " · เกิดก่อนลงสนาม จึงไม่ใช่ผลของการตี" : ""}</div></div></div>`;
+  const sure = notes.filter(x => isSure(x.s)), hint = notes.filter(x => !isSure(x.s));
+  if (sure.length) h += `<div class="lsec">ต่างชัด</div>` + sure.map(noteHtml).join("");
+  if (hint.length) h += `<div class="lsec">แนวโน้ม (ยังไม่ผ่านเกณฑ์ อาจบังเอิญ)</div><div class="lsub">ดูพร้อมกัน ${fam} เรื่อง แต่ละเรื่องมีโอกาสดูต่างโดยบังเอิญราว 1 ใน 10 หรือมากกว่าเล็กน้อย แม้ไม่มีผลจริง</div>` + hint.map(noteHtml).join("");
+  // กราฟ 3 ตัวชี้วัด × คืน
+  h += `<div class="lsec">แต่ละคืน ต่างจากฝั่งวันพักเท่าไหร่</div>
+    <div class="legend"><span><i class="sq" style="background:var(--s1);border-radius:50%"></i>แต่ละฝั่ง ${fx(T.min_events)} คืนจาก ${fx(T.min_weeks)} สัปดาห์ขึ้นไป</span><span><i class="sq" style="background:var(--chart-surface);outline:2px solid var(--s1);outline-offset:-2px;border-radius:50%"></i>น้อยกว่านั้น (หยาบ)</span><span><i style="background:var(--ink-2)"></i>ช่วงที่เป็นไปได้ 90%</span></div>`
+    + ["hr", "hrv", "win"].map(m => `<div class="lsub" style="margin:8px 0 3px">${LM[m].name} (${LM[m].unit.trim()}) · ${LM[m].how}</div><div class="chartbox" id="lF_${m}"></div>`).join("")
+    + `<div class="chart-cap">จุด = ต่างกันโดยเฉลี่ย · เส้น = ช่วงที่เป็นไปได้ · เส้นคร่อม 0 = ยังแยกไม่ออก · ขวา = จำนวนคืนฝั่งวันตี vs ฝั่งวันพัก · แถว "คืนก่อนตี" เกิดก่อนลงสนาม จึงไม่ใช่ผลของการตี (วันตีเช้าต้องตื่นเช้า)</div>`;
+  // กลุ่มย่อย
+  if ((T.splits || []).length) h += `<div class="lsec">แยกตามสถานการณ์ (คืนหลังตี)</div>`
+    + T.splits.map(sp => `<div class="lbox" style="margin-top:6px"><b>${esc(sp.label)}</b><div class="lsub">เทียบ ${esc(sp.ctrl_label)}</div>`
+      + ["hr", "hrv", "win"].map(m => { const s = sp[m]; return `<div class="kv"><span>${LM[m].name}${s && !isFew(s) ? ` <small>${fx(s.n)} vs ${fx(s.n_ctrl)} คืน</small>` : ""}</span><span>${isFew(s) ? fewTxt(s) : `<b>${dsgn(s, LM[m].nd)}${LM[m].unit}</b> <small>${vWord(s)}</small>`}</span></div>`; }).join("")
+      + `</div>`).join("");
+  // ตารางตัวเลขเต็ม
+  h += `<details class="tbl"><summary>ดูตัวเลขทั้งหมด</summary><div class="scrollx"><table><tr><th>ตัวชี้วัด · คืน</th><th>ฝั่งวันตี</th><th>ฝั่งวันพัก</th><th>ต่าง (ช่วง 90%)</th><th>คืน</th></tr>`
+    + ["hr", "hrv", "win"].flatMap(m => (T.metrics[m] || []).map(s => `<tr><td>${LM[m].name} · ${esc(s.label)}</td>${isFew(s) ? `<td colspan="3">ข้อมูลไม่พอ</td>`
+      : `<td>${sgn(s.mean, LM[m].nd)}</td><td>${sgn(s.ctrl, LM[m].nd)}</td><td>${dsgn(s, LM[m].nd)} <small>(${ciTxt(s, LM[m].nd)})</small></td>`}<td>${fx(s.n)}/${fx(s.n_ctrl)}</td></tr>`)).join("")
+    + `</table></div><div class="footnote">ฝั่งวันตี / ฝั่งวันพัก = ต่างจากค่าปกติของตัวเองก่อนวันนั้นโดยเฉลี่ย (ชีพจร bpm · HRV % · ช่วงหลับ ชม.) · ต่าง = ฝั่งวันตี − ฝั่งวันพัก ยกเว้น HRV ที่เทียบเป็นสัดส่วน</div></details>
+    <div class="footnote">ค่าปกติ = ค่ากลางคืนปกติ ${fx(T.base_days)} วันก่อนหน้า (ไม่นับคืนหลังวันออกกำลัง ต้องมี ${fx(T.base_min)} คืน ถ้าไม่ถึงย้อนได้ถึง ${fx(T.base_max_days)} วัน) · ทั้งสองฝั่งต้องเป็นวันที่วันก่อนหน้าไม่ได้ออกกำลัง ตัดคืนที่เช้าถัดไปออกกำลังก่อน 10:00 และคืนถัดไป/คืนที่ 3 ไม่นับถ้ามีออกกำลังคั่นก่อนคืนนั้น · วันล่าสุดในข้อมูลไม่ใช้เป็นวันพัก และคืนที่ตื่นเช้าวันล่าสุดยังไม่นับ ทั้งคืนหลังตี/หลังวันพัก คืนถัดไป และคืนที่ 3 (กิจกรรมวันนั้นอาจยังไม่ซิงก์ครบ) · ช่วงที่เป็นไปได้ 90% คิดทีละสัปดาห์ (คืนในสัปดาห์เดียวกันไม่ถือว่าเป็นอิสระต่อกัน) และกว้างขึ้นเมื่อมีสัปดาห์น้อย · ตัวหลักกำหนดไว้ก่อนดูผล = ชีพจรตอนหลับคืนหลังตี · เรื่องอื่นต้องผ่านเกณฑ์เข้มที่คิดเผื่อการดูหลายเรื่องพร้อมกันถึงเรียกว่าต่างชัด · ฝั่งใดมีน้อยกว่า ${fx(T.min_split)} คืนหรือน้อยกว่า ${fx(T.min_weeks_any)} สัปดาห์ไม่สรุป · เดินไม่นับเป็นออกกำลัง${numf(T.platform_days) > 0 ? ` · ไม่นับ platform tennis ${fx(T.platform_days)} วัน` : ""}<br>
+    ⚠️ เป็นความสัมพันธ์ ไม่ใช่เหตุและผล (เช่น ถ้าวันตีมักนอนน้อยกว่าด้วย จะแยกไม่ได้ว่าผลมาจากการตีหรือการนอนน้อย — ดูกลุ่ม "ตีหลังคืนที่นอน ≤6 ชม." ประกอบ) · วันที่เล่นกีฬาแต่ไม่ได้กดบันทึกบนนาฬิกา ถูกนับเป็นวันพัก · ชีพจรข้อมือระหว่างตีคลาดได้ · ไม่มีข้อมูลฝีมือหรือผลการเล่น จึงไม่ได้บอกว่าควรตีหรือเลื่อน</div>`;
+  el.innerHTML = h;
+  for (const m of ["hr", "hrv", "win"]) forest($(`lF_${m}`), T.metrics[m] || [], LM[m]);
+}
+
 /* ---------- boot ---------- */
 function boot() {
   const v = document.createElement("div");
   v.style.cssText = "text-align:center;color:var(--muted);font-size:.7rem;padding:14px 0 4px";
-  v.textContent = "กิน×กาย v1.7 · 8 ธ.ค. 2569";
+  v.textContent = "กิน×กาย v1.8 · 9 ธ.ค. 2569";
   document.querySelector(".wrap").appendChild(v);
   if (!cfg || !cfg.repo || !cfg.token) {
     $("setup").classList.add("open");

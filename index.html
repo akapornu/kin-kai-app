@@ -604,11 +604,40 @@ function render() {
   const d = new Date();
   $("todayHead").textContent = `วันนี้ · ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear() + 543}`;
   const today = todayStr();
-  // เตือนเมื่อนาฬิกาไม่ได้อัปโหลดข้อมูลนานเกิน 3 ชม.
-  if (!loadError && DATA.watch_last) {
-    const wl = new Date(DATA.watch_last.replace("T", " ").replace(" ", "T"));
-    const hrs = (Date.now() - wl) / 3600000;
-    if (hrs > 3) setBanner(`<b>⌚ นาฬิกายังไม่ส่งข้อมูลเข้า Garmin มา ${hrs < 48 ? Math.round(hrs) + " ชม." : Math.round(hrs / 24) + " วัน"}</b>ข้อมูลล่าสุดคือ ${esc(DATA.watch_last).replace("T", " ")} — เปิดแอป Garmin Connect บนมือถือให้มัน sync นาฬิกาก่อน แล้วรอรอบที่ Mac ดึงข้อมูล (ทุกวัน 12:00)`, false);
+  // ข้อมูลค้าง: แยกว่าเพราะ Mac ยังไม่ได้ดึงจาก Garmin หรือเพราะนาฬิกายังไม่ sync เข้า Garmin
+  if (!loadError) {
+    // เวลาทั้งหมดคิดเป็นเวลาไทย (+07:00) ไม่ว่ามือถือจะตั้งโซนไหน · ค่าที่ไม่มีโซน = เวลาไทย
+    const H = 3600000, BKK = 7 * H;
+    const toD = s => {
+      let x = String(s || "").trim().replace(" ", "T");
+      if (!x) return null;
+      if (/T\d{2}:\d{2}$/.test(x)) x += ":00";
+      if (!/(Z|[+-]\d{2}:?\d{2})$/.test(x)) x += "+07:00";
+      const t = new Date(x); return isNaN(t) ? null : t;
+    };
+    const hTxt = h => h < 48 ? Math.round(h) + " ชม." : Math.round(h / 24) + " วัน";
+    const bkk = d => { const b = new Date(d.getTime() + BKK); return `${b.getUTCDate()}/${b.getUTCMonth() + 1} ${pad(b.getUTCHours())}:${pad(b.getUTCMinutes())}`; };
+    const fa = toD(DATA.fetched_at), wf = toD(DATA.watch_at_fetch), ws = toD(DATA.watch_last), cp = toD(DATA.cloud_pending);
+    // Mac ดึงวันละครั้งหลัง 12:00 (เวลาไทย) → เลย 14:00 แล้วยังไม่มีรอบวันนี้ หรือยังไม่มีรอบเมื่อวาน = ค้าง
+    const nb = new Date(Date.now() + BKK);
+    let due = Date.UTC(nb.getUTCFullYear(), nb.getUTCMonth(), nb.getUTCDate(), 12) - BKK;
+    if (Date.now() < due + 2 * H) due -= 24 * H;
+    // Mac ดึงวันละครั้ง: รอบวันนี้ดึงไปแล้ว = รอบถัดไปคือพรุ่งนี้ (เปิด Mac เฉยๆ ไม่ดึงซ้ำ)
+    const noonToday = Date.UTC(nb.getUTCFullYear(), nb.getUTCMonth(), nb.getUTCDate(), 12) - BKK;
+    const nextRound = Date.now() < noonToday ? "วันนี้หลัง 12:00"
+      : (fa && fa.getTime() >= noonToday ? "พรุ่งนี้หลัง 12:00 (วันละครั้ง · อยากได้ก่อนนั้นให้ Claude สั่ง Mac ดึงให้)"
+      : "ทันทีที่เปิด Mac (ไม่เกิน 10 นาที)");
+    const watchMsg = `เปิดแอป Garmin Connect บนมือถือให้มัน sync นาฬิกา — Mac จะดึงรอบถัดไป${nextRound}`;
+    if (fa && fa.getTime() < due) setBanner(`<b>💻 Mac ยังไม่ได้ดึงข้อมูลจาก Garmin มา ${hTxt((Date.now() - fa) / H)}</b>ดึงล่าสุด ${bkk(fa)} — ข้อมูลไม่หาย แค่ยังไม่อัปเดต: เปิดฝา Mac ทิ้งไว้ (เสียบไฟยิ่งดี) ไม่เกิน 10 นาทีจะดึงเอง และเติมย้อนหลังให้ถึง 14 วัน · ถ้าเปิด Mac ไว้เกิน 30 นาทีแล้วยังขึ้นอยู่ = ดึงไม่ผ่าน (Mac จะเด้งแจ้งเตือนบอกสาเหตุ)`, false);
+    // Mac ส่งไฟล์ใหม่มาแล้ว แต่คลาวด์ยังเขียนลง Sheet ไม่ครบ (cloud_pending จาก build_data: sync_meta ยังเป็นรอบก่อน)
+    // = ไม่ใช่ความผิด Mac หรือนาฬิกา · data.json รุ่นที่ยังไม่มี sheet_fetch: ดูจากชั่วโมงนาฬิกาในไฟล์ Mac vs ใน Sheet ต่างเกิน 2 ชม.
+    else if (cp || (!DATA.sheet_fetch && wf && ws && wf - ws > 2 * H)) setBanner(`<b>☁️ Mac ส่งข้อมูลใหม่มาแล้ว (${bkk(cp || fa || wf)}) แต่ระบบยังเขียนไม่เสร็จ</b>ที่แสดงอยู่${ws ? "ถึง " + bkk(ws) : "ยังเป็นรอบก่อน"} — รอสัก 2–3 นาทีแล้วรีเฟรช ถ้ายังขึ้นอยู่กด "🔄 คำนวณใหม่"`, false);
+    // ชีพจรล่าสุดเก่ากว่าเวลาดึงเกิน 3 ชม. แต่เป็นเพราะ Garmin ตอบผิดตอนขอชีพจร (hr_incomplete) ไม่ใช่นาฬิกา
+    else if (DATA.hr_incomplete && fa && (wf || ws) && (fa - (wf || ws)) > 3 * H) setBanner(`<b>⚠️ รอบล่าสุด (${bkk(fa)}) Garmin ส่งข้อมูลชีพจรมาไม่ครบ</b>ชีพจรล่าสุดที่มีคือ ${bkk(wf || ws)} — ไม่ใช่ปัญหานาฬิกา Mac จะดึงใหม่และเติมให้เองในรอบถัดไป`, false);
+    // นาฬิกา: ตอน Mac ดึง ข้อมูลนาฬิกาล่าสุดเก่ากว่าเวลาดึงเกิน 3 ชม.
+    else if (fa && (wf || ws) && (fa - (wf || ws)) > 3 * H) setBanner(`<b>⌚ ตอน Mac ดึงล่าสุด (${bkk(fa)}) นาฬิกายังไม่ได้ส่งข้อมูลเข้า Garmin มา ${hTxt((fa - (wf || ws)) / H)}</b>ข้อมูลนาฬิกาล่าสุดคือ ${bkk(wf || ws)} — ${watchMsg}`, false);
+    // data.json รุ่นเก่า (ยังไม่มีเวลาดึง): ใช้เกณฑ์เดิม เทียบกับตอนนี้
+    else if (!fa && ws && (Date.now() - ws) > 3 * H) setBanner(`<b>⌚ ข้อมูลนาฬิกาล่าสุดเมื่อ ${hTxt((Date.now() - ws) / H)}ก่อน (${bkk(ws)})</b>${watchMsg}`, false);
     else setBanner("");
   }
   // เลือกวันล่าสุดที่มีข้อมูลจริง (แถวว่างของวันที่นาฬิกายังไม่ sync จะถูกข้าม)
@@ -1471,7 +1500,7 @@ function renderTennisCard(T) {
 function boot() {
   const v = document.createElement("div");
   v.style.cssText = "text-align:center;color:var(--muted);font-size:.7rem;padding:14px 0 4px";
-  v.textContent = "กิน×กาย v1.8 · 9 ธ.ค. 2569";
+  v.textContent = "กิน×กาย v1.9 · 13 ธ.ค. 2569";
   document.querySelector(".wrap").appendChild(v);
   if (!cfg || !cfg.repo || !cfg.token) {
     $("setup").classList.add("open");

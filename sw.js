@@ -1,4 +1,4 @@
-const SHELL = "kk-shell-v4";
+const SHELL = "kk-shell-v5";
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(["./", "./index.html", "./manifest.webmanifest", "./icon-192.png"])));
   self.skipWaiting();
